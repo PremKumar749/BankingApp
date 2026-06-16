@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Transfer - SecureBank</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-box">
+
+  <h2>🔄 Fund Transfer</h2>
+
+  <div id="err" class="msg-error" style="display:none"></div>
+
+  <form action="transaction" method="post" onsubmit="return validate()">
+
+    <input type="hidden" name="type" value="transfer">
+
+    <div class="form-group">
+      <label>Your Account Number</label>
+      <input type="text" name="accountNo" placeholder="From account" required>
+    </div>
+
+    <div class="form-group">
+      <label>Recipient Account Number</label>
+      <input type="text" name="toAccount" placeholder="To account number" required>
+    </div>
+
+    <div class="form-group">
+      <label>Amount (₹)</label>
+      <input type="number" name="amount" placeholder="Amount to transfer" min="1" required>
+    </div>
+
+    <div class="form-group">
+      <label>Remarks (optional)</label>
+      <input type="text" name="description" placeholder="e.g. Rent payment">
+    </div>
+
+    <button type="submit" class="btn-submit">Transfer Now</button>
+
+    <a href="dashboard" class="btn-back">← Back</a>
+
+  </form>
+
+</div>
+
+<script>
+  const p = new URLSearchParams(window.location.search);
+  const errDiv = document.getElementById('err');
+  const errMsg = p.get('error');
+
+  if (errMsg) {
+    errDiv.textContent = '❌ ' + decodeURIComponent(errMsg);
+    errDiv.style.display = 'block';
+  }
+
+  function validate() {
+    const from = document.querySelector('[name=accountNo]').value.trim();
+    const to   = document.querySelector('[name=toAccount]').value.trim();
+    const amt  = parseFloat(document.querySelector('[name=amount]').value);
+
+    if (from === to) {
+      alert('Cannot transfer to same account!');
+      return false;
+    }
+
+    if (isNaN(amt) || amt <= 0) {
+      alert('Enter valid amount');
+      return false;
+    }
+
+    return true;
+  }
+</script>
+
+</body>
+</html>

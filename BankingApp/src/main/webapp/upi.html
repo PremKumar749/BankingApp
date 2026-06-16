@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>UPI Pay - SecureBank</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-body">
+
+<div class="auth-box wide-box">
+  <h2>📲 UPI Payment</h2>
+
+  <div id="err" class="msg-error" style="display:none"></div>
+  <div id="ok" class="msg-success" style="display:none"></div>
+
+  <form action="upi-pay" method="post" onsubmit="return validate()">
+
+    <div class="form-group">
+      <label>Your Account Number</label>
+      <input type="text" name="accountNo" id="fromAcc"
+             placeholder="Your account number" required>
+    </div>
+
+    <div class="form-group">
+      <label>Recipient UPI ID</label>
+
+      <div style="display:flex;gap:8px">
+        <input type="text" name="toUpiId" id="upiInput"
+               placeholder="e.g. rajesh2@securebank"
+               onblur="verifyUpi(this.value)"
+               style="flex:1" required>
+
+        <button type="button"
+                onclick="verifyUpi(document.getElementById('upiInput').value)">
+          Verify
+        </button>
+      </div>
+
+      <div id="upiStatus" style="font-size:12px;margin-top:4px"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Amount (₹)</label>
+      <input type="number" name="amount" min="1" step="0.01"
+             placeholder="Enter amount" required>
+    </div>
+
+    <div class="form-group">
+      <label>Note / Remarks (optional)</label>
+      <input type="text" name="note" placeholder="e.g. Lunch split">
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <button type="button" onclick="setAmt(100)">₹100</button>
+      <button type="button" onclick="setAmt(200)">₹200</button>
+      <button type="button" onclick="setAmt(500)">₹500</button>
+      <button type="button" onclick="setAmt(1000)">₹1000</button>
+      <button type="button" onclick="setAmt(2000)">₹2000</button>
+    </div>
+
+    <button type="submit" class="btn-submit" id="payBtn" disabled>
+      📲 Pay Now
+    </button>
+
+    <a href="dashboard" class="btn-back">← Back to Dashboard</a>
+
+  </form>
+</div>
+
+<script>
+const p = new URLSearchParams(window.location.search);
+
+const errDiv = document.getElementById('err');
+const okDiv  = document.getElementById('ok');
+
+const errMsg = p.get('error');
+
+if (errMsg) {
+  errDiv.textContent = '❌ ' + decodeURIComponent(errMsg);
+  errDiv.style.display = 'block';
+}
+
+if (p.get('msg') === 'ok') {
+  okDiv.textContent = '✅ Payment successful!';
+  okDiv.style.display = 'block';
+}
+
+// set amount safely
+function setAmt(v) {
+  document.querySelector('[name=amount]').value = v;
+}
+
+// FIXED UPI VERIFY (safer handling)
+function verifyUpi(upiId) {
+
+  const st = document.getElementById('upiStatus');
+  const btn = document.getElementById('payBtn');
+
+  if (!upiId || upiId.trim() === '') {
+    st.innerHTML = '';
+    btn.disabled = true;
+    return;
+  }
+
+  st.innerHTML = '⏳ Verifying...';
+  btn.disabled = true;
+
+  fetch('verify-upi?upiId=' + encodeURIComponent(upiId.trim()))
+    .then(r => {
+      if (!r.ok) throw new Error("Server error");
+      return r.json();
+    })
+    .then(data => {
+
+      if (data && data.exists === true) {
+        st.innerHTML = '✅ Valid UPI: ' + upiId;
+        btn.disabled = false;
+      } else {
+        st.innerHTML = '❌ UPI ID not found';
+        btn.disabled = true;
+      }
+
+    })
+    .catch(() => {
+      st.innerHTML = '❌ Could not verify UPI';
+      btn.disabled = true;
+    });
+}
+
+// FORM VALIDATION FIXED
+function validate() {
+
+  const from = document.getElementById('fromAcc').value.trim();
+  const to   = document.getElementById('upiInput').value.trim();
+  const amt  = parseFloat(document.querySelector('[name=amount]').value);
+
+  if (!from) {
+    alert('Enter account number');
+    return false;
+  }
+
+  if (!to) {
+    alert('Enter UPI ID');
+    return false;
+  }
+
+  if (isNaN(amt) || amt <= 0) {
+    alert('Enter valid amount');
+    return false;
+  }
+
+  return true;
+}
+</script>
+
+</body>
+</html>

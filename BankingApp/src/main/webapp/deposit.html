@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><title>Deposit - SecureBank</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-body">
+<div class="auth-box">
+  <h2>💰 Deposit Money</h2>
+  <div id="err" class="msg-error" style="display:none">❌ Invalid amount!</div>
+
+  <!-- accountNo passed as hidden field from session via JSP if needed, or manually typed -->
+  <form action="transaction" method="post" onsubmit="return validate()">
+    <input type="hidden" name="type" value="deposit">
+    <div class="form-group">
+      <label>Account Number</label>
+      <input type="text" name="accountNo" placeholder="Your account number" required>
+    </div>
+    <div class="form-group">
+      <label>Amount (₹)</label>
+      <input type="number" name="amount" placeholder="Enter amount" min="1" required>
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <input type="text" name="description" placeholder="e.g. Cash deposit">
+    </div>
+    <button type="submit" class="btn-submit">Deposit</button>
+    <a href="dashboard" class="btn-back">← Back</a>
+  </form>
+</div>
+<script>
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('error')) document.getElementById('err').style.display = 'block';
+  function validate() {
+    const amt = parseFloat(document.querySelector('[name=amount]').value);
+    if (isNaN(amt) || amt <= 0) { alert('Enter valid amount'); return false; }
+    return true;
+  }
+</script>
+</body></html>
